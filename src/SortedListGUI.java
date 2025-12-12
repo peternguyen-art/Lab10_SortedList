@@ -1,10 +1,13 @@
 import javax.swing.*;
 import java.awt.*;
 import java.awt.event.ActionEvent;
+import java.awt.event.ActionListener;
 
 import static java.lang.System.exit;
 
-public class SortedListGUI extends JFrame {
+public class SortedListGUI extends JFrame implements ActionListener {
+    final SortedList sortedList;
+
     JPanel mainPnl;
     JPanel inputPnl;
     JPanel stringPnl;
@@ -24,6 +27,8 @@ public class SortedListGUI extends JFrame {
 
     public SortedListGUI() {
         super("SortedList");
+        this.sortedList = new SortedList();
+
         mainPnl = new JPanel();
         mainPnl.setLayout(new BorderLayout(5,5));
 
@@ -36,10 +41,17 @@ public class SortedListGUI extends JFrame {
         createButtonPnl();
         mainPnl.add(buttonPnl, BorderLayout.SOUTH);
 
+        enterBtn.addActionListener(this);
+        searchBtn.addActionListener(this);
+        enterStringField.addActionListener(this);
+        searchField.addActionListener(this);
+
         add(mainPnl);
         setVisible(true);
         setDefaultCloseOperation(EXIT_ON_CLOSE);
         setSize(400, 600);
+
+        updateDisplay();
     }
 
     private void createInputPnl() {
@@ -77,10 +89,10 @@ public class SortedListGUI extends JFrame {
     private void createContentPnl(){
         contentPnl = new JPanel();
 
-        JTextArea contentTextArea = new JTextArea(25,20);
-        JScrollPane contentScroll = new JScrollPane(contentTextArea);
+        contentTextArea = new JTextArea(25,20);
+        contentScrollPane = new JScrollPane(contentTextArea);
 
-        contentPnl.add(contentScroll);
+        contentPnl.add(contentScrollPane);
     }
 
     private void createButtonPnl(){
@@ -89,5 +101,49 @@ public class SortedListGUI extends JFrame {
 
         exitBtn.addActionListener((ActionEvent e) -> exit(0));
         buttonPnl.add(exitBtn);
+    }
+
+    @Override
+    public void actionPerformed(ActionEvent e) {
+        if (e.getSource() == enterBtn || e.getSource() == enterStringField) {
+            handleAddAction();
+        } else if (e.getSource() == searchBtn || e.getSource() == searchField) {
+            handleSearchAction();
+        }
+
+        enterStringField.setText("");
+        searchField.setText("");
+    }
+
+    private void handleAddAction() {
+        String input = enterStringField.getText().trim();
+        if (!input.isEmpty()) {
+            contentTextArea.setText("");
+            sortedList.createSortedListFrom(input);
+            logOperation("ORIGINAL INPUT: '" + input + "'");
+            logOperation("Created sorted list: \n" + sortedList.toString());
+            updateDisplay();
+        }
+    }
+
+    private void handleSearchAction() {
+        String input = searchField.getText().trim();
+        if (!input.isEmpty()) {
+            String result = sortedList.search(input);
+            logOperation("SEARCHED IN THIS LIST: \n'" + sortedList.toString() + "'");
+            logOperation("SEARCH RESULT:\n" + result);
+            updateDisplay();
+        }
+    }
+
+    private void updateDisplay() {
+        String logContent = contentTextArea.getText();
+
+        contentTextArea.setText(logContent);
+        contentTextArea.setCaretPosition(0);
+    }
+
+    private void logOperation(String message) {
+        contentTextArea.append("\n[OP] " + message + "\n");
     }
 }
