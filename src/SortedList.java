@@ -35,4 +35,21 @@ public class SortedList {
         }
         return low;
     }
+
+    public void add(String newElement){
+        if(newElement == null){return;}
+
+        int insertionIndex = binarySearchForInsertion(newElement);
+        data.add(insertionIndex, newElement);
+    }
+
+    public String search(String target){
+        int index = binarySearchForInsertion(target);
+
+        if(index < data.size() && data.get(index).equals(target)){
+            return String.format("%s found at %d", target, index);
+        }else{
+            return String.format("%s not found", target);
+        }
+    }
 }
